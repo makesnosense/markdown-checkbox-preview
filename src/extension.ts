@@ -614,11 +614,11 @@ function getWebviewContent(webview: vscode.Webview, context: vscode.ExtensionCon
 
         .task-list-item {
             display: flex;
-            align-items: flex-start;
-            margin: 12px 0;
+            align-items: center;
+            margin: 0;
             cursor: pointer;
             transition: all 0.2s ease;
-            padding: 8px 12px;
+            padding: 1px 8px; 
             border-radius: 6px;
             border: 1px solid transparent;
         }
@@ -650,8 +650,6 @@ function getWebviewContent(webview: vscode.Webview, context: vscode.ExtensionCon
             flex: 1;
             word-wrap: break-word;
             transition: all 0.3s ease;
-            font-size: 14px;
-            line-height: 1.6;
         }
 
         .task-list-item input:checked + .task-text {
@@ -707,8 +705,7 @@ function getWebviewContent(webview: vscode.Webview, context: vscode.ExtensionCon
         }
 
         p {
-            margin: 16px 0;
-            line-height: 1.7;
+            margin: 2px 0;    /* still says 16px 0 */
         }
 
         code {
