@@ -4,6 +4,11 @@ All notable changes to the "markdown-checkbox-preview" extension will be documen
 
 Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how to structure this file.
 
+## [Unreleased]
+
+### ✨ Added
+- **`showTaskProgress` setting** — new boolean configuration option to toggle the task progress bar visibility in the preview panel. Defaults to `true`. Changes take effect immediately without reopening the preview.
+
 ## [1.0.9] - 2025-10-15
 
 ### 🐛 **Bug Fixes**

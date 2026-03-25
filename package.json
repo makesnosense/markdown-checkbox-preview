@@ -51,6 +51,11 @@
           "type": "boolean",
           "default": false,
           "description": "Automatically open preview panel when opening markdown files"
+        },
+        "markdown-checkbox-preview.showTaskProgress": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the task progress bar in the preview panel"
         }
       }
     },

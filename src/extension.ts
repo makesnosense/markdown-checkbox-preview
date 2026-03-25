@@ -267,13 +267,17 @@ function openCheckboxPreview(
           });
         }
         
-        // Always update progress
-        const stats = getTaskListCount(newContent);
-        sendMessage({
-          type: 'updateProgress',
-          completed: stats.completed,
-          total: stats.total
-        });
+        const config = vscode.workspace.getConfiguration('markdown-checkbox-preview');
+        const showTaskProgress = config.get<boolean>('showTaskProgress', true);
+
+        if (showTaskProgress) {
+          const stats = getTaskListCount(newContent);
+          sendMessage({
+            type: 'updateProgress',
+            completed: stats.completed,
+            total: stats.total
+          });
+        }
 
         // Refresh tree view if available
         if (treeDataProvider) {
@@ -283,6 +287,12 @@ function openCheckboxPreview(
         // Reset checkbox toggle flag
         isTogglingCheckbox = false;
       }, debounceTime);
+    }
+  });
+
+  const configDisposable = vscode.workspace.onDidChangeConfiguration(event => {
+    if (event.affectsConfiguration('markdown-checkbox-preview.showTaskProgress')) {
+      panel.webview.html = getWebviewContent(panel.webview, context, document.getText());
     }
   });
 
@@ -364,6 +374,7 @@ function openCheckboxPreview(
     }
     changeDisposable.dispose();
     scrollDisposable.dispose();
+    configDisposable.dispose(); 
     Logger.debug(`Disposed preview panel for ${document.uri.toString()}`);
     // Auto-preview manager automatically unregisters via its own onDidDispose handler
   });
@@ -445,6 +456,9 @@ function navigateToLine(editor: vscode.TextEditor, lineNumber: number) {
 }
 
 function getWebviewContent(webview: vscode.Webview, context: vscode.ExtensionContext, markdownContent: string): string {
+  const config = vscode.workspace.getConfiguration('markdown-checkbox-preview');
+  const showTaskProgress = config.get<boolean>('showTaskProgress', true);
+
   const scriptUri = webview.asWebviewUri(
     vscode.Uri.joinPath(context.extensionUri, 'media', 'main.js')
   );
@@ -758,6 +772,7 @@ function getWebviewContent(webview: vscode.Webview, context: vscode.ExtensionCon
 </head>
 <body>
     <div class="main-container">
+    ${showTaskProgress ? `
         ${stats.total > 0 ? `
         <div class="progress-container">
             <div class="progress-header">📊 Task Progress</div>
@@ -775,6 +790,7 @@ function getWebviewContent(webview: vscode.Webview, context: vscode.ExtensionCon
             </div>
         </div>
         `}
+      ` : ''}
         
         <div class="content-container">
             <div id="root">${renderedContent}</div>
