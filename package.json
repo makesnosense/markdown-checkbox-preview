@@ -56,6 +56,11 @@
           "type": "boolean",
           "default": true,
           "description": "Show the task progress bar in the preview panel"
+        },
+        "markdown-checkbox-preview.preserveBlankLines": {
+          "type": "boolean",
+          "default": false,
+          "description": "Preserve blank line spacing from source in the preview"
         }
       }
     },

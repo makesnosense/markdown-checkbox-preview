@@ -11,10 +11,14 @@ import MarkdownIt from 'markdown-it';
  *
  * 3.  **Line Numbering for Scroll Sync**: It adds a `data-source-line` attribute to all block-level elements. This is used to synchronize the scroll position of the rendered preview with the source editor.
  *
+ * 4.  **Blank Line Preservation**: Optionally restores the visual spacing of blank lines from the source by injecting `margin-top` on elements that follow a blank line in the original text.
+ *
  * @param text - The Markdown string to be rendered.
+ * @param options - Optional rendering options.
+ * @param options.preserveBlankLines - When true, blank line spacing from the source is reflected in the preview. Defaults to false.
  * @returns The rendered HTML string with the custom enhancements.
  */
-export function renderMarkdown(text: string): string {
+export function renderMarkdown(text: string, options = { preserveBlankLines: false }): string {
 
   const md = new MarkdownIt({ 
     html: false,
@@ -103,7 +107,13 @@ export function renderMarkdown(text: string): string {
     }
   });
 
-  return md.render(text);
+  const rendered = md.render(text);
+  if (!options.preserveBlankLines) { return rendered; }
+
+  const linesAfterGap = findLinesAfterGap(text);
+  if (linesAfterGap.size === 0) { return rendered; }
+  
+  return addMarginToLinesAfterGap(rendered, linesAfterGap);
 }
 
 
@@ -147,4 +157,26 @@ export function extractCheckboxStates(text: string): Array<{ line: number; check
   }
   
   return checkboxes;
+}
+
+function findLinesAfterGap(text: string): Set<number> {
+  const lines = text.split('\n');
+  const linesAfterGap = new Set<number>();
+
+  for (let i = 1; i < lines.length; i++) {
+    if (lines[i].trim() !== '' && lines[i - 1].trim() === '') {
+      linesAfterGap.add(i);
+    }
+  }
+
+  return linesAfterGap;
+}
+
+function addMarginToLinesAfterGap(html: string, linesAfterGap: Set<number>): string {
+  return html.replace(
+    /<(\w+)([\s\S]*?data-source-line="(\d+)"[\s\S]*?)>/g,
+    (match, tag, attrs, lineNum) => linesAfterGap.has(parseInt(lineNum))
+      ? `<${tag}${attrs} style="margin-top: 2em;">`
+      : match
+  );
 }

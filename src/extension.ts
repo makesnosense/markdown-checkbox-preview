@@ -259,8 +259,9 @@ function openCheckboxPreview(
             checkboxes: checkboxStates
           });
         } else {
+          const preserveBlankLines = vscode.workspace.getConfiguration('markdown-checkbox-preview').get<boolean>('preserveBlankLines', false);
           // For other changes, do full rerender
-          const html = renderMarkdown(newContent);
+          const html = renderMarkdown(newContent, {preserveBlankLines});
           sendMessage({
             type: 'rerender',
             html: html
@@ -463,7 +464,8 @@ function getWebviewContent(webview: vscode.Webview, context: vscode.ExtensionCon
     vscode.Uri.joinPath(context.extensionUri, 'media', 'main.js')
   );
 
-  const renderedContent = renderMarkdown(markdownContent);
+  const preserveBlankLines = config.get<boolean>('preserveBlankLines', false);
+  const renderedContent = renderMarkdown(markdownContent, {preserveBlankLines});
   const stats = getTaskListCount(markdownContent);
 
   return `<!DOCTYPE html>
@@ -606,7 +608,6 @@ function getWebviewContent(webview: vscode.Webview, context: vscode.ExtensionCon
         .content-container {
             background-color: var(--vscode-editor-background);
             border-radius: 8px;
-            padding: 24px;
             margin: 0;
             box-shadow: 0 1px 3px rgba(0,0,0,0.05);
             border: 1px solid var(--vscode-editorWidget-border, transparent);
@@ -653,7 +654,6 @@ function getWebviewContent(webview: vscode.Webview, context: vscode.ExtensionCon
         }
 
         .task-list-item input:checked + .task-text {
-            text-decoration: line-through;
             opacity: 0.65;
             color: var(--vscode-descriptionForeground);
         }
